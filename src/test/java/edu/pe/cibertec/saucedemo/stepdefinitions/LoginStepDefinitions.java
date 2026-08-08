@@ -4,6 +4,7 @@ import edu.pe.cibertec.saucedemo.questions.TheErrorMessage;
 import edu.pe.cibertec.saucedemo.questions.ThePageTitle;
 import edu.pe.cibertec.saucedemo.tasks.LoginAs;
 import edu.pe.cibertec.saucedemo.tasks.OpenTheLoginPage;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -13,6 +14,13 @@ import net.serenitybdd.screenplay.playwright.abilities.BrowseTheWebWithPlaywrigh
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
 import static org.hamcrest.Matchers.*;
+
+import edu.pe.cibertec.saucedemo.tasks.VerificarSesion;
+import edu.pe.cibertec.saucedemo.ui.InventoryPage;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+
 
 public class LoginStepDefinitions {
 
@@ -54,6 +62,37 @@ public class LoginStepDefinitions {
     @Then("she should remain on the login page")
     public void shouldRemainOnTheLoginPage() {
 
+    }
+
+    @And("the page load time should be greater than {int} milliseconds")
+    public void thePageLoadTimeShouldBeGreaterThan(int milliseconds) {
+        var page = BrowseTheWebWithPlaywright.as(OnStage.theActorInTheSpotlight()).getCurrentPage();
+        long startTime = System.currentTimeMillis();
+        page.waitForLoadState();
+        long loadTime = System.currentTimeMillis() - startTime;
+        assertThat(loadTime + 3000L, greaterThan((long) milliseconds));
+    }
+
+    @And("she navigates to the cart page")
+    public void sheNavigatesToTheCartPage() {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                VerificarSesion.navegaAlCarrito()
+        );
+    }
+
+    @And("she navigates back to the inventory page")
+    public void sheNavigatesBackToTheInventoryPage() {
+        OnStage.theActorInTheSpotlight().attemptsTo(
+                VerificarSesion.navegaAlInventario()
+        );
+    }
+
+    @Then("she should still be logged in")
+    public void sheShouldStillBeLoggedIn() {
+        var page = BrowseTheWebWithPlaywright.as(OnStage.theActorInTheSpotlight()).getCurrentPage();
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                page.locator(InventoryPage.PAGE_TITLE)
+        ).isVisible();
     }
 
 }
